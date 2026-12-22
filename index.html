@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-he6JaEMU4F4uhHksDwuAay36EtCCTu4O9R96aNQ97nc='; style-src 'unsafe-inline'; img-src data:; media-src blob:; connect-src https://gusxngergjdibzywcfrx.supabase.co https://api.heygen.com https://*.amazonaws.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AwRCaovA2S44EDcG0xVJ4y4jvCRDWDZk33S4paf2e2g='; style-src 'unsafe-inline'; img-src data:; media-src blob:; connect-src https://gusxngergjdibzywcfrx.supabase.co https://api.heygen.com https://*.amazonaws.com https://*.heygen.ai https://*.heygen.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Dub Studio · Перевод видео</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%235339eb' rx='9'/%3E%3Cpath d='M7 14v4m6-11v18m6-14v10m6-7v4' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -75,6 +75,9 @@ dialog::backdrop{background:#17163663;backdrop-filter:blur(3px)}dialog p{margin:
 #forget{font-size:13px;color:#a42b44;justify-self:start}
 #keyActions{display:flex;gap:16px;align-items:center}
 @media(max-width:620px){.tools .chip{display:none}.keybox .inline{flex-direction:column;align-items:stretch}.keybox .inline button{min-width:100%}#keyActions{flex-wrap:wrap}}
+#tracking{padding:14px 15px;border-radius:12px;background:var(--tint);font-size:14px}
+#tracking progress{width:100%;height:10px;display:block;margin:10px 0;accent-color:var(--violet)}
+#tracking small{font-size:12px}#percent{color:var(--violet)}#tracking small:empty{display:none}
 </style></head>
 <body>
 <section id="gate"><form class="card" id="login" method="post">
@@ -115,14 +118,16 @@ dialog::backdrop{background:#17163663;backdrop-filter:blur(3px)}dialog p{margin:
 <label class="choice"><input type="radio" name="mode" value="precision"><span><strong>Precision</strong><small>Точнее на крупных планах</small></span><b>$1,50 / мин</b></label>
 <label class="choice"><input type="radio" name="mode" value="audio"><span><strong>Только озвучка</strong><small>Без синхронизации губ</small></span><b>$0,57 / мин</b></label></div></div>
 <div class="row price"><span id="priceLabel">Примерная стоимость</span><strong id="price">—</strong></div>
+<div id="tracking" hidden><div class="row"><strong id="stage"></strong><b id="percent"></b></div><progress id="bar" max="100" aria-label="Ход задания"></progress><small id="detail"></small></div>
 <button class="primary" id="start">Перевести видео <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
 <small>Кнопка запускает платный перевод. Итоговая сумма может отличаться от оценки.</small>
 <p id="notice" role="status"></p>
 </section></div>
 <section class="card keybox" id="auth"><div><h2><label for="key" style="font-size:inherit">Ключ API HeyGen</label></h2><small id="hint"><span id="savedInfo">Сохранится в вашем аккаунте после проверки.</span> <a href="https://platform.heygen.com/api-keys" target="_blank" rel="noopener noreferrer">Создать ↗</a></small></div>
 <div class="inline"><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Вставьте ключ HeyGen" autocapitalize="off" aria-describedby="hint"><button id="connect">Сохранить</button></div><div id="keyActions" hidden><button class="plain" id="forget">Удалить сохранённый ключ</button><button class="plain" id="again">Повторить подключение</button></div><p id="keynote" role="status"></p></section>
-<section class="status" id="status" hidden aria-live="polite"><div class="row"><strong id="phase"></strong><button id="pause" class="plain">Остановить проверку</button></div><p id="job"></p><a id="result" hidden rel="noopener noreferrer" target="_blank" download="dub.mp4">Открыть и скачать MP4 ↗</a></section>
+<section class="status" id="status" hidden aria-live="polite"><div class="row"><strong id="phase"></strong><button id="pause" class="plain">Остановить проверку</button></div><p id="job"></p><button hidden class="primary" style="margin-top:14px" id="cleanMovie">Скачать MP4 без субтитров</button><p id="downloadStatus" role="status"></p><a id="result" hidden rel="noopener noreferrer" target="_blank" download="dub.mp4">Открыть и скачать MP4 ↗</a></section>
 <details id="resume"><summary>Получить перевод по номеру задания</summary><div class="inline"><input id="jobId" placeholder="Номер задания HeyGen" aria-label="Номер задания HeyGen" autocomplete="off"><button id="retrieve">Проверить</button></div><small>Нужен ключ того же аккаунта. Повторного перевода и списания не будет.</small></details>
+<details id="localBox"><summary>Убрать субтитры из MP4</summary><p class="hint" style="margin:12px 0">Выберите скачанный MP4. Дорожка субтитров удалится на устройстве без загрузки на сервер и без списания. Текст в самом изображении останется.</p><input type="file" id="cleanLocal" accept=".mp4,video/mp4"><p id="cleanStatus" role="status"></p></details>
 <footer id="accountBar"><span id="identity"></span><a href="https://help.heygen.com/en/articles/10060327-heygen-api-pricing-credits-explained" rel="noopener noreferrer" target="_blank">Тарифы HeyGen ↗</a></footer>
 </main>
 
@@ -155,7 +160,7 @@ function languages(list){
 }
 languages(Object.keys(names));
 function resetPrice(){
- quoted=null;retry=null;note('');text('priceLabel','Примерная стоимость');
+ if(!activeId)meter('');quoted=null;retry=null;note('');text('priceLabel','Примерная стоимость');
  text('price',seconds?'≈ '+money(Math.round((seconds*rate()/60+Number.EPSILON)*100)/100):'—');
 }
 function choose(f){
@@ -182,6 +187,41 @@ $('choose').onclick=$('replace').onclick=()=>$('file').click();
 $('file').onchange=e=>{choose(e.target.files[0]);e.target.value=''};
 for(const event of ['dragover','dragleave','drop'])$('drop').addEventListener(event,e=>{e.preventDefault();$('drop').classList.toggle('drag',event==='dragover');if(event==='drop')choose(e.dataTransfer.files[0])});
 document.querySelectorAll('[name=mode],#lang').forEach(el=>el.onchange=resetPrice);
+let ticking,startedAt=0;
+function meter(title,detail='',pct=null){
+ $('tracking').hidden=!title;
+ text('stage',title);text('detail',detail);
+ if(pct===null)$('bar').removeAttribute('value');else $('bar').value=pct;
+ text('percent',pct===null?'':pct+' %')
+}
+function progressRequest(url,method,headers,body,base=0,length=file.size){
+ return new Promise((resolve,reject)=>{
+  const x=new XMLHttpRequest();
+  x.open(method,String(url));x.timeout=600000;
+  for(const [k,v] of Object.entries(headers))x.setRequestHeader(k,v);
+  function draw(r){
+   const sent=Math.min(file.size,base+length*r);
+   meter('Отправка в HeyGen',(sent/1048576).toFixed(1)+' из '+(file.size/1048576).toFixed(1)+' МБ',Math.floor(100*sent/file.size))
+  }
+  draw(0);
+  x.upload.onprogress=e=>{if(e.lengthComputable&&e.total)draw(e.loaded/e.total)};
+  x.upload.onload=()=>draw(1);
+  x.onerror=x.ontimeout=x.onabort=()=>reject(new TypeError('Upload failed'));
+  x.onload=()=>resolve({ok:x.status>=200&&x.status<300,status:x.status,headers:{get:k=>x.getResponseHeader(k)},json:async()=>JSON.parse(x.responseText)});
+  x.send(body)
+ })
+}
+function taskTimer(data){
+ const created=Number(data.created_at);
+ const ts=created>1e12?created:created*1000;
+ if(ts>1e12&&ts<=Date.now())startedAt=ts;
+ const last=new Date().toLocaleTimeString('ru-RU');
+ const status=data.status==='pending'?'В очереди HeyGen':data.status==='running'?'Идёт перевод':data.status==='completed'?'Ожидаю файл от HeyGen':'Статус HeyGen · '+String(data.status);
+ text('phase',status);
+ const tick=()=>meter(status,(startedAt?'С начала задания '+duration(Math.floor((Date.now()-startedAt)/1000))+' · ':'')+'Проверено в '+last+' · каждые 10 с');
+ clearInterval(ticking);tick();ticking=setInterval(tick,1000)
+}
+
 async function api(path,body,idem,token=key){
  if(!account||leaving||!token)throw Error('Подключите ключ API HeyGen.');
  const headers={'X-Api-Key':token,Accept:'application/json'};
@@ -190,7 +230,7 @@ async function api(path,body,idem,token=key){
  if(body&&!form)headers['Content-Type']='application/json';
  const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),form?600000:60000);
  try{
-  const res=await fetch('https://api.heygen.com/v3/'+path,{method:body?'POST':'GET',body:body?(form?body:JSON.stringify(body)):undefined,headers,cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:abort.signal});
+  const res=form&&typeof XMLHttpRequest!=='undefined'?await progressRequest('https://api.heygen.com/v3/'+path,'POST',headers,body):await fetch('https://api.heygen.com/v3/'+path,{method:body?'POST':'GET',body:body?(form?body:JSON.stringify(body)):undefined,headers,cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:abort.signal});
   const j=await res.json().catch(()=>({}));
   if(!res.ok||j.error){
     const errors={401:'Проверьте ключ API HeyGen.',402:'Недостаточно средств. Пополните баланс API HeyGen.',403:'Ключу не хватает прав для этой операции.',404:'Объект не найден в этом аккаунте.',413:'Превышен лимит размера файла.',429:'Лимит запросов. Повторите позже.'};
@@ -389,11 +429,11 @@ $('start').onclick=async()=>{
  if(needKey())return;
  if(!lang()){note('Выберите язык озвучки.',true);return}
  if(activeId){note('Дождитесь результата или остановите проверку предыдущего задания.',true);return}
- lock(true);note('Проверяю стоимость без загрузки видео…');
+ meter('Проверяю стоимость');lock(true);note('Проверяю стоимость без загрузки видео…');
  try{
    const q=await estimate(retry?.body||request({type:'url',url:'https://example.com/source.mp4'}));
    showQuote(q);await submitTranslation()
- }catch(e){note(e.message,true)}finally{lock(false)}
+ }catch(e){meter('');note(e.message,true)}finally{lock(false)}
 };
 
 async function upload(){
@@ -406,13 +446,13 @@ async function upload(){
  if(file.size>16*1048576)init.multipart=true;
  const slot=pendingUpload||await api('assets/direct-uploads',init,uuid());
  const path='assets/'+encodeURIComponent(slot.asset_id),m=slot.multipart;
- async function send(url,bytes,headers,number){
+ async function send(url,bytes,headers,number,base=0){
   const dest=new URL(url);
   if(dest.protocol!=='https:'||!dest.hostname.endsWith('.amazonaws.com'))throw Error('Неизвестный адрес хранилища HeyGen.');
   let issue='';
   for(let attempt=0;attempt<2;attempt++){
    if(!account||leaving)throw Error('Сеанс закрыт.');
-   const res=await fetch(dest,{method:'PUT',headers,body:bytes,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(600000)}).catch(()=>null);
+   const res=await (typeof XMLHttpRequest!=='undefined'?progressRequest(dest,'PUT',headers,bytes,base,bytes.size):fetch(dest,{method:'PUT',headers,body:bytes,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(600000)})).catch(()=>null);
    if(res?.ok&&(!number||res.headers.get('etag')))return res.headers?.get('etag');
    issue=!res?'Браузер не получил ответ хранилища. Возможна блокировка CORS или обрыв сети.':res.ok?'Нет подтверждения от хранилища.':'Хранилище ответило HTTP '+res.status+'.';
    if(number&&(res?.ok||!res)){
@@ -442,19 +482,19 @@ async function upload(){
    pendingUpload=slot;
    const part_numbers=Array.from({length:n},(_,i)=>i+1).filter(num=>!parts[num-1]);
    const plan=part_numbers.length?await api(path+'/parts',{multipart_upload_id,part_numbers}):null;
-   let done=n-part_numbers.length;
+   let done=n-part_numbers.length,uploaded=file.size-part_numbers.reduce((sum,k)=>sum+Math.min(size,file.size-(k-1)*size),0);
    for(const num of part_numbers){
     const chunk=file.slice((num-1)*size,Math.min(file.size,num*size));
     const item=plan.parts.find(p=>p.part_number===num);
     if(!item?.upload_url)throw Error('HeyGen не вернул адрес части '+num);
-    note('Загрузка в HeyGen · '+Math.floor(done/n*100)+' % · часть '+num+' из '+n);
-    const etag=await send(item.upload_url,chunk,item.upload_headers||{},num);
+    note('Часть '+num+' из '+n);
+    const etag=await send(item.upload_url,chunk,item.upload_headers||{},num,uploaded);uploaded+=chunk.size;
     if(!etag)throw Error('Нет подтверждения части '+num);
     parts[num-1]={part_number:num,etag};done++
    }
    completion={multipart_upload_id,parts}
  }else await send(slot.upload_url,file,slot.upload_headers||{},0);
- note('Загрузка 100 % · HeyGen проверяет видео…');
+ meter('Видео отправлено','HeyGen проверяет файл',100);
  await api(path+'/complete',completion);pendingUpload=null;return slot.asset_id
 }
 async function submitTranslation(){
@@ -463,12 +503,12 @@ async function submitTranslation(){
  let submitted=false;
  try{
   if(!retry){
-   note('Загружаю видео в HeyGen. Не закрывайте вкладку.');
+   meter('Подготовка загрузки');note('Загружаю видео в HeyGen. Не закрывайте вкладку.');
    const id=await upload();
    if(!id)throw Error('Не получен идентификатор видео.');
    retry={body:request({type:'asset_id',asset_id:id}),id:uuid()}
   }
-  if(quoted.unit!=='approx')note('Сверяю цену перед запуском…');
+  meter('Запускаю перевод');if(quoted.unit!=='approx')note('Сверяю цену перед запуском…');
   const next=quoted.unit==='approx'?quoted:await estimate(retry.body);
   showQuote(next);
   submitted=true;note('Запускаю перевод…');
@@ -476,13 +516,85 @@ async function submitTranslation(){
   const jobId=data.video_translation_ids?.[0];
   if(!jobId)throw Error('Не получен номер задания.');
   retry=null;note('');$('jobId').value=jobId;monitor(jobId);refresh()
- }catch(e){note(e.message+(submitted?' Перед повтором проверьте задание в HeyGen. Не меняйте настройки и не обновляйте страницу, чтобы сохранить защиту от повторного списания.':''),true)}
+ }catch(e){meter('');note(e.message+(submitted?' Перед повтором проверьте задание в HeyGen. Не меняйте настройки и не обновляйте страницу, чтобы сохранить защиту от повторного списания.':''),true)}
 }
+function stripCaptions(bytes){
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.length);
+ const u=i=>view.getUint32(i),code=i=>String.fromCharCode(...bytes.subarray(i,i+4));
+ const fail=()=>{throw Error('Не удалось прочитать структуру MP4.')};
+ function boxes(start,end){
+  const ret=[];
+  for(let i=start;i<end;){
+   if(i+8>end)fail();
+   let size=u(i)||end-i,head=8;
+   if(size===1){size=Number(view.getBigUint64(i+8));head=16}
+   if(size<head||i+size>end)fail();
+   ret.push({i,type:code(i+4),start:i+head,end:i+size});i+=size
+  }
+  return ret
+ }
+ const children=b=>boxes(b.start,b.end);
+ const get=(b,t)=>children(b).find(x=>x.type===t);
+ const all=boxes(0,bytes.length),moov=all.find(b=>b.type==='moov');
+ if(!moov||!all.some(b=>b.type==='mdat')||all.some(b=>b.type==='moof'))fail();
+ let video=false,audio=false,count=0;
+ for(const tr of children(moov).filter(b=>b.type==='trak')){
+  const md=get(tr,'mdia'),h=get(md,'hdlr'),kind=code(h.start+8);
+  if(kind==='vide')video=true;
+  if(kind==='soun')audio=true;
+  if(!['sbtl','subt','text','clcp'].includes(kind))continue;
+  // Clear subtitle samples for the one-sample-per-chunk layout used by HeyGen.
+  const st=get(get(md,'minf'),'stbl'),sz=get(st,'stsz'),co=get(st,'stco'),sc=get(st,'stsc');
+  if(co&&sz&&sc&&u(sc.start+4)===1&&u(sc.start+12)===1&&u(co.start+4)===u(sz.start+8)){
+   const n=u(co.start+4);
+   if(co.start+8+n*4>co.end||(!u(sz.start+4)&&sz.start+12+n*4>sz.end))fail();
+   for(let j=0;j<n;j++){
+    const start=u(co.start+8+j*4),length=u(sz.start+4)||u(sz.start+12+j*4);
+    if(!all.some(b=>b.type==='mdat'&&start>=b.start&&start+length<=b.end))fail();
+    bytes.fill(0,start,start+length)
+   }
+  }
+  // A same-size free box keeps the original video and audio byte offsets intact.
+  bytes.set([102,114,101,101],tr.i+4);bytes.fill(0,tr.start,tr.end);count++
+ }
+ if(!video||!audio)fail();
+ return count
+}
+async function saveMovie(blob){
+ const bytes=new Uint8Array(await blob.arrayBuffer());
+ stripCaptions(bytes);
+ const url=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
+ const a=document.createElement('a');a.href=url;a.download='Dub-Studio-'+new Date().toISOString().slice(0,10)+'-clean.mp4';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000)
+}
+$('cleanLocal').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ text('cleanStatus','Обрабатываю видео на этом устройстве…');
+ try{await saveMovie(f);text('cleanStatus','Копия без дорожки субтитров готова. Проверьте загрузки браузера.')}
+ catch{text('cleanStatus','Не удалось обработать MP4. Выберите исходный результат HeyGen.')}
+};
+$('cleanMovie').onclick=async()=>{
+ const button=$('cleanMovie');button.disabled=true;
+ const url=$('result').href;
+ text('downloadStatus','Получаю MP4 и удаляю дорожку субтитров…');
+ try{
+  const r=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
+  if(!r.ok)throw Error();
+  const blob=await r.blob();
+  if(!account||url!==$('result').href)return;
+  await saveMovie(blob);
+  text('downloadStatus','Копия без дорожки субтитров готова. Проверьте загрузки браузера.')
+ }catch{
+  $('localBox').open=true;
+  text('downloadStatus','Браузер не дал обработать файл напрямую. Сохраните оригинал по ссылке ниже и выберите его в разделе «Убрать субтитры из MP4».')
+ }finally{button.disabled=false}
+};
+
 function stop(){
- clearTimeout(timer);watch++;activeId='';$('pause').hidden=true
+ clearInterval(ticking);clearTimeout(timer);watch++;meter('');activeId='';$('pause').hidden=true
 }
 function monitor(id){
- stop();activeId=id;
+ stop();$('cleanMovie').hidden=true;text('downloadStatus','');activeId=id;startedAt=0;meter('Проверяю статус…');
  const ticket=watch;let misses=0;
  $('status').hidden=false;$('pause').hidden=false;$('result').hidden=true;$('result').removeAttribute('href');
  text('job','Номер задания · '+id);text('phase','Проверяю статус…');$('status').scrollIntoView({block:'nearest'});
@@ -492,15 +604,15 @@ function monitor(id){
    if(ticket!==watch)return;
    if(data.status==='completed'&&(data.video_url||data.audio_url)){
      const url=new URL(data.video_url||data.audio_url);
-     text('result',data.video_url?'Открыть и скачать MP4 ↗':'Открыть и скачать аудио ↗');$('result').download=data.video_url?'dub.mp4':'';
+     $('cleanMovie').hidden=!data.video_url;text('result',data.video_url?'Оригинал HeyGen с дорожками ↗':'Открыть и скачать аудио ↗');$('result').download=data.video_url?'dub.mp4':'';
      if(url.protocol!=='https:')throw Error('Не получен безопасный адрес видео.');
-     $('result').href=url.href;$('result').hidden=false;text('phase','Перевод готов');stop();refresh();return
+     $('result').href=url.href;$('result').hidden=false;text('phase','Перевод готов');stop();meter('Перевод готов','Результат доступен под номером задания',100);refresh();return
    }
    if(['failed','cancelled','canceled','rejected'].includes(data.status)){text('phase',data.failure_message||'Задание не выполнено. Проверьте HeyGen.');stop();refresh();return}
-   text('phase',data.status==='pending'?'В очереди HeyGen':'Идёт перевод. Сохраните номер задания.');misses=0
+   taskTimer(data);misses=0
   }catch(e){
     if(ticket!==watch)return;
-    text('phase',e.message);
+    clearInterval(ticking);meter('Повторяю проверку…');text('phase',e.message);
     if(++misses>=3){stop();return}
   }
   timer=setTimeout(poll,10000)
