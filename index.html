@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AwRCaovA2S44EDcG0xVJ4y4jvCRDWDZk33S4paf2e2g='; style-src 'unsafe-inline'; img-src data:; media-src blob:; connect-src https://gusxngergjdibzywcfrx.supabase.co https://api.heygen.com https://*.amazonaws.com https://*.heygen.ai https://*.heygen.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RVq2JAxHqknuYlNrKtisU1SWLYk2fLzpVXzgU+4VnyI='; style-src 'unsafe-inline'; img-src data:; media-src blob:; connect-src https://gusxngergjdibzywcfrx.supabase.co https://api.heygen.com https://script.google.com https://script.googleusercontent.com https://www.googleapis.com https://*.amazonaws.com https://*.heygen.ai https://*.heygen.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Dub Studio · Перевод видео</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%235339eb' rx='9'/%3E%3Cpath d='M7 14v4m6-11v18m6-14v10m6-7v4' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -103,11 +103,11 @@ dialog::backdrop{background:#17163663;backdrop-filter:blur(3px)}dialog p{margin:
 <div id="drop">
 <svg id="art" viewBox="0 0 540 160" preserveAspectRatio="none" aria-hidden="true"></svg>
 <div id="empty"><div class="upload"><svg viewBox="0 0 32 32"><path d="M16 21V4m-7 7 7-7 7 7M5 19v5q0 4 4 4h14q4 0 4-4v-5"/></svg></div>
-<strong>Перетащите видео сюда</strong><small>MP4, MOV или WebM до 200 МБ</small><button id="choose">Выбрать файл</button></div>
+<strong>Перетащите видео сюда</strong><small>MP4, MOV или WebM до 5 ГБ</small><button id="choose">Выбрать файл</button></div>
 <video hidden id="preview" controls playsinline preload="metadata"></video>
 </div>
 <div id="info" hidden><div id="filename"></div><small id="facts"></small></div>
-<div class="note"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg><span>После нажатия «Перевести видео» файл отправится в HeyGen и будет доступен по прямой ссылке.</span></div>
+<div class="note"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg><span>После нажатия «Перевести видео» файл отправится в HeyGen. Видео больше 50 МБ и MOV передаются без сжатия через Google Диск: до 24 часов они доступны всем, у кого есть ссылка.</span></div>
 <div id="fileError" class="bad" role="alert" hidden></div>
 </section>
 <section class="card">
@@ -171,7 +171,7 @@ function choose(f){
  $('info').hidden=$('replace').hidden=video.hidden=true;$('empty').hidden=false;$('drop').classList.remove('loaded');
  const fail=msg=>{text('fileError',msg);$('fileError').hidden=false};
  if(!/\.(mp4|mov|webm)$/i.test(f.name)||!f.size)return fail('Нужен непустой файл MP4, MOV или WebM.');
- if(f.size>200*1024*1024)return fail('Файл больше 200 МБ. Сожмите видео или разделите его на части.');
+ if(f.size>5*1024**3)return fail('Файл больше 5 ГБ. Разделите видео на части.');
  src=URL.createObjectURL(f);
  video.onerror=()=>{if(!video.currentSrc||video.currentSrc===src)fail('Браузер не может открыть видео. Используйте MP4 с H.264 и AAC.')};
  video.onloadedmetadata=()=>{
@@ -194,14 +194,14 @@ function meter(title,detail='',pct=null){
  if(pct===null)$('bar').removeAttribute('value');else $('bar').value=pct;
  text('percent',pct===null?'':pct+' %')
 }
-function progressRequest(url,method,headers,body,base=0,length=file.size){
+function progressRequest(url,method,headers,body,base=0,length=file.size,title='Отправка в HeyGen'){
  return new Promise((resolve,reject)=>{
   const x=new XMLHttpRequest();
   x.open(method,String(url));x.timeout=600000;
   for(const [k,v] of Object.entries(headers))x.setRequestHeader(k,v);
   function draw(r){
    const sent=Math.min(file.size,base+length*r);
-   meter('Отправка в HeyGen',(sent/1048576).toFixed(1)+' из '+(file.size/1048576).toFixed(1)+' МБ',Math.floor(100*sent/file.size))
+   meter(title,(sent/1048576).toFixed(1)+' из '+(file.size/1048576).toFixed(1)+' МБ',Math.floor(100*sent/file.size))
   }
   draw(0);
   x.upload.onprogress=e=>{if(e.lengthComputable&&e.total)draw(e.loaded/e.total)};
@@ -436,6 +436,52 @@ $('start').onclick=async()=>{
  }catch(e){meter('');note(e.message,true)}finally{lock(false)}
 };
 
+const driveApi='https://script.google.com/macros/s/AKfycbwRZvfWoqHVyNs-2anXI6llKF6RPUcoq2pWhFM0BJiIRgg4rqZ6ZrMudPVGi7hvWDlC/exec';
+async function drive(action,data){
+ let j;
+ try{
+  const res=await fetch(driveApi,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,...data}),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(300000)});
+  j=await res.json()
+ }catch{throw Error('Нет ответа от обработчика Google Диска. Нажмите «Перевести видео» ещё раз, загрузка продолжится.')}
+ if(!j.ok){if(/устарела/.test(j.error))pendingUpload=null;throw Error(j.error||'Ошибка Google Диска.')}
+ return j.data
+}
+function base64(blob){
+ return new Promise((resolve,reject)=>{
+  const r=new FileReader();r.onload=()=>resolve(r.result.slice(r.result.indexOf(',')+1));r.onerror=()=>reject(Error('Не удалось прочитать файл.'));r.readAsDataURL(blob)
+ })
+}
+async function driveUpload(){
+ const ext=file.name.split('.').pop().toLowerCase(),title='Загрузка на Google Диск',f=file;
+ let offset=0,done=false;
+ if(pendingUpload)({offset,done}=await drive('status',{id:pendingUpload.id}));
+ else pendingUpload={...await drive('start',{token:account.access,name:f.name,type:{mp4:'video/mp4',mov:'video/quicktime',webm:'video/webm'}[ext],size:f.size}),relay:false};
+ const up=pendingUpload,dest=new URL(up.session);
+ if(dest.protocol!=='https:'||dest.hostname!=='www.googleapis.com')throw Error('Неизвестный адрес Google Диска.');
+ let misses=0;
+ while(!done){
+  if(!account||leaving)throw Error('Сеанс закрыт.');
+  const before=offset;
+  if(up.relay){
+   const chunk=f.slice(offset,offset+8*1048576);
+   meter(title,(offset/1048576).toFixed(1)+' из '+(f.size/1048576).toFixed(1)+' МБ · резервный режим',Math.floor(100*offset/f.size));
+   ({offset,done}=await drive('relay',{id:up.id,offset,data:await base64(chunk)}))
+  }else{
+   const chunk=f.slice(offset,offset+32*1048576);
+   const res=await progressRequest(dest,'PUT',{'Content-Range':'bytes '+offset+'-'+(offset+chunk.size-1)+'/'+f.size},chunk,offset,chunk.size,title).catch(()=>null);
+   if(res?.ok)done=true;
+   else ({offset,done}=await drive('status',{id:up.id}))
+  }
+  if(done||offset>before)misses=0;
+  else if(++misses>=2){
+   if(up.relay)throw Error('Google Диск не принимает видео. Перевод не запущен.');
+   up.relay=true;misses=0
+  }
+ }
+ meter('Видео на Google Диске','Проверяю ссылку для HeyGen',100);
+ const {url}=await drive('finish',{id:up.id});
+ pendingUpload=null;return url
+}
 async function upload(){
  const ext=file.name.split('.').pop().toLowerCase(),filename='video.'+ext;
  if(file.size<=50000000&&ext!=='mov'){
@@ -503,10 +549,15 @@ async function submitTranslation(){
  let submitted=false;
  try{
   if(!retry){
-   meter('Подготовка загрузки');note('Загружаю видео в HeyGen. Не закрывайте вкладку.');
-   const id=await upload();
-   if(!id)throw Error('Не получен идентификатор видео.');
-   retry={body:request({type:'asset_id',asset_id:id}),id:uuid()}
+   meter('Подготовка загрузки');note('Загружаю видео. Не закрывайте вкладку.');
+   if(file.size>50000000||/\.mov$/i.test(file.name)){
+    const url=await driveUpload();
+    retry={body:{...request({type:'url',url}),keep_the_same_format:true},id:uuid()}
+   }else{
+    const id=await upload();
+    if(!id)throw Error('Не получен идентификатор видео.');
+    retry={body:request({type:'asset_id',asset_id:id}),id:uuid()}
+   }
   }
   meter('Запускаю перевод');if(quoted.unit!=='approx')note('Сверяю цену перед запуском…');
   const next=quoted.unit==='approx'?quoted:await estimate(retry.body);
