@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-z9AgE1jpHYvgbWQshLvBW0m4TM6uQwgSvuntPSAMeEU='; style-src 'unsafe-inline'; img-src data:; media-src blob:; connect-src https://gusxngergjdibzywcfrx.supabase.co https://api.heygen.com https://*.amazonaws.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/iangd5J7B1+FkdPvZ1VKzUUjqCV/koSuOo7VfqHq3c='; style-src 'unsafe-inline'; img-src data:; media-src blob:; connect-src https://gusxngergjdibzywcfrx.supabase.co https://api.heygen.com https://*.amazonaws.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Dub Studio · Перевод видео</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%235339eb' rx='9'/%3E%3Cpath d='M7 14v4m6-11v18m6-14v10m6-7v4' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
+#drop.loaded #art{display:none}
 *{box-sizing:border-box} [hidden]{display:none!important}
 :root{--ink:#191a28;--sub:#65677c;--line:#e2e3ec;--violet:#563ce3;--tint:#f3f1ff;--white:white}
 body{margin:0;background:#f6f7fb;color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
@@ -103,7 +104,7 @@ dialog::backdrop{background:#17163663;backdrop-filter:blur(3px)}dialog p{margin:
 <video hidden id="preview" controls playsinline preload="metadata"></video>
 </div>
 <div id="info" hidden><div id="filename"></div><small id="facts"></small></div>
-<div class="note"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg><span>Видео останется на устройстве до подтверждения отправки в HeyGen.</span></div>
+<div class="note"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg><span>После нажатия «Перевести видео» файл отправится в HeyGen и будет доступен по прямой ссылке.</span></div>
 <div id="fileError" class="bad" role="alert" hidden></div>
 </section>
 <section class="card">
@@ -115,6 +116,7 @@ dialog::backdrop{background:#17163663;backdrop-filter:blur(3px)}dialog p{margin:
 <label class="choice"><input type="radio" name="mode" value="audio"><span><strong>Только озвучка</strong><small>Без синхронизации губ</small></span><b>$0,57 / мин</b></label></div></div>
 <div class="row price"><span id="priceLabel">Примерная стоимость</span><strong id="price">—</strong></div>
 <button class="primary" id="start">Перевести видео <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+<small>Кнопка запускает платный перевод. Итоговая сумма может отличаться от оценки.</small>
 <p id="notice" role="status"></p>
 </section></div>
 <section class="card keybox" id="auth"><div><h2><label for="key" style="font-size:inherit">Ключ API HeyGen</label></h2><small id="hint"><span id="savedInfo">Сохранится в вашем аккаунте после проверки.</span> <a href="https://platform.heygen.com/api-keys" target="_blank" rel="noopener noreferrer">Создать ↗</a></small></div>
@@ -123,7 +125,7 @@ dialog::backdrop{background:#17163663;backdrop-filter:blur(3px)}dialog p{margin:
 <details id="resume"><summary>Получить перевод по номеру задания</summary><div class="inline"><input id="jobId" placeholder="Номер задания HeyGen" aria-label="Номер задания HeyGen" autocomplete="off"><button id="retrieve">Проверить</button></div><small>Нужен ключ того же аккаунта. Повторного перевода и списания не будет.</small></details>
 <footer id="accountBar"><span id="identity"></span><a href="https://help.heygen.com/en/articles/10060327-heygen-api-pricing-credits-explained" rel="noopener noreferrer" target="_blank">Тарифы HeyGen ↗</a></footer>
 </main>
-<dialog id="confirm"><h2>Подтвердите перевод</h2><p id="summary"></p><p class="hint">Видео загрузится в HeyGen. Файл будет доступен по прямой ссылке. Убедитесь, что у вас есть разрешение на передачу видео, имитацию голоса и изменение движений губ.</p><p class="hint">Стоимость рассчитана по длительности записи. После запуска HeyGen может списать средства, даже если закрыть вкладку.</p><div class="inline"><button id="cancel">Отмена</button><button id="send" class="primary">Отправить и перевести</button></div></dialog>
+
 </div>
 <script>(()=>{
 'use strict';
@@ -193,6 +195,8 @@ async function api(path,body,idem,token=key){
   if(!res.ok||j.error){
     const errors={401:'Проверьте ключ API HeyGen.',402:'Недостаточно средств. Пополните баланс API HeyGen.',403:'Ключу не хватает прав для этой операции.',404:'Объект не найден в этом аккаунте.',413:'Превышен лимит размера файла.',429:'Лимит запросов. Повторите позже.'};
     const msg=errors[res.status]||j.error?.message||j.message||'Проверьте параметры запроса.';
+    if(path==='pricing/estimate'&&res.status===422&&
+      (j.error?.code==='not_estimable'||j.code==='not_estimable'||/\bunsupported_wallet\b/i.test(JSON.stringify(j))))return {unavailable:true};
     throw Error('HeyGen '+res.status+' · '+String(msg).replaceAll(token,'•••').slice(0,260))
   }
   if(!j.data)throw Error('HeyGen не вернул данные. Проверьте кабинет.');
@@ -298,7 +302,7 @@ function expireAfterJob(){
 function clearPage(){
  clearTimeout(expiryTimer);account=null;leaving=true;
  $('studio').hidden=true;$('gate').hidden=false;$('password').value='';$('email').value='';$('key').value='';
- if($('confirm').open)$('confirm').close();
+
  disconnect();file=null;$('preview').pause();$('preview').removeAttribute('src');
  if(src)URL.revokeObjectURL(src);src='';
 }
@@ -363,15 +367,21 @@ function uuid(){return crypto.randomUUID()}
 function request(video){return {video,mode:mode()==='audio'?'speed':mode(),translate_audio_only:mode()==='audio',output_languages:[lang()],title:'Dub Studio · '+lang()}}
 async function estimate(body){
  const q=await api('pricing/estimate',{type:'POST /v3/video-translations',body,duration_seconds:seconds});
+ if(q.unavailable===true){
+   const cost=seconds*rate()/60;
+   return {cost,unit:'approx',label:'≈ '+money(Math.round((cost+Number.EPSILON)*100)/100)}
+ }
  if(!Number.isFinite(q.estimated_cost)||q.estimated_cost<0||!['usd','api_credit','plan_credit'].includes(q.cost_unit))throw Error('Не удалось проверить стоимость. Перевод не запущен.');
  return {cost:q.estimated_cost,unit:q.cost_unit,label:q.cost_unit==='plan_credit'?q.estimated_cost+' кр.':money(q.estimated_cost)}
 }
 function showQuote(q){
- text('priceLabel','Оценка HeyGen');text('price',q.label);
+ const rough=q.unit==='approx';
+ text('priceLabel',rough?'Примерная стоимость':'Оценка HeyGen');
+ text('price',q.label);
+ if(rough&&wallet!==null&&wallet<=0)throw Error('Пополните баланс API и обновите его.');
  if(q.unit==='api_credit'&&wallet!==null&&q.cost>wallet)throw Error('Не хватает '+money(q.cost-wallet)+'. Пополните баланс API и обновите его.');
  quoted=q;
- text('summary',file.name+' · '+duration(Math.round(seconds))+'\n'+$('lang').selectedOptions[0].text+' · '+({speed:'Speed',precision:'Precision',audio:'Только озвучка'})[mode()]+' · '+q.label);
- $('confirm').showModal()
+
 }
 $('start').onclick=async()=>{
  if(busy)return;
@@ -382,10 +392,10 @@ $('start').onclick=async()=>{
  lock(true);note('Проверяю стоимость без загрузки видео…');
  try{
    const q=await estimate(retry?.body||request({type:'url',url:'https://example.com/source.mp4'}));
-   note('');showQuote(q)
+   showQuote(q);await submitTranslation()
  }catch(e){note(e.message,true)}finally{lock(false)}
 };
-$('cancel').onclick=()=>$('confirm').close();
+
 async function upload(){
  const ext=file.name.split('.').pop().toLowerCase(),filename='video.'+ext;
  if(file.size<=50000000&&ext!=='mov'){
@@ -399,9 +409,9 @@ async function upload(){
  if(!res?.ok)throw Error('Хранилище HeyGen не приняло загрузку из браузера. Попробуйте MP4 до 50 МБ. Перевод не запущен.');
  await api('assets/'+encodeURIComponent(slot.asset_id)+'/complete',{});return slot.asset_id
 }
-$('send').onclick=async()=>{
- if(busy||!quoted||!file||!connected)return;
- $('confirm').close();lock(true);$('preview').pause();
+async function submitTranslation(){
+ if(!quoted||!file||!connected)return;
+ $('preview').pause();
  let submitted=false;
  try{
   if(!retry){
@@ -410,17 +420,16 @@ $('send').onclick=async()=>{
    if(!id)throw Error('Не получен идентификатор видео.');
    retry={body:request({type:'asset_id',asset_id:id}),id:uuid()}
   }
-  note('Сверяю цену перед запуском…');
-  const next=await estimate(retry.body);
-  if(next.unit!==quoted.unit||next.cost!==quoted.cost){note('Цена изменилась. Подтвердите обновлённую сумму.');showQuote(next);return}
+  if(quoted.unit!=='approx')note('Сверяю цену перед запуском…');
+  const next=quoted.unit==='approx'?quoted:await estimate(retry.body);
+  showQuote(next);
   submitted=true;note('Запускаю перевод…');
   const data=await api('video-translations',retry.body,retry.id);
   const jobId=data.video_translation_ids?.[0];
   if(!jobId)throw Error('Не получен номер задания.');
   retry=null;note('');$('jobId').value=jobId;monitor(jobId);refresh()
  }catch(e){note(e.message+(submitted?' Перед повтором проверьте задание в HeyGen. Не меняйте настройки и не обновляйте страницу, чтобы сохранить защиту от повторного списания.':''),true)}
- finally{lock(false)}
-};
+}
 function stop(){
  clearTimeout(timer);watch++;activeId='';$('pause').hidden=true
 }
