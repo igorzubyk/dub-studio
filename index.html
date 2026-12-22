@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-S46SlUAkFhv8+7DT5pOSvxEuP7JvmL9+q79j/+AIUUo='; style-src 'unsafe-inline'; img-src data:; media-src blob:; connect-src https://api.heygen.com https://*.amazonaws.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Dub Studio · Перевод видео</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%235339eb' rx='9'/%3E%3Cpath d='M7 14v4m6-11v18m6-14v10m6-7v4' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#191a28;--sub:#65677c;--line:#e2e3ec;--violet:#563ce3;--tint:#f3f1ff;--white:white}
+body{margin:0;background:#f6f7fb;color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:11px;min-width:0;padding:11px 14px;background:white}
+button,a,select,summary{cursor:pointer}button,a{font-weight:600;transition:background .15s,color .15s}button:hover{background:#f5f4fc}button:disabled{opacity:.55;cursor:wait}a{color:var(--violet);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #978bff;outline-offset:3px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,4vw,42px);line-height:1.15;letter-spacing:-1.6px}h2{font-size:19px;letter-spacing:-.5px}small,.hint{color:var(--sub);font-size:13px}
+.wrap{width:min(1076px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.row,nav,.brand,.tools,.chip,.pair,.top,.primary,.inline,.choice{display:flex;align-items:center;gap:10px}
+.row,nav,.pair,.top{justify-content:space-between}
+nav{min-height:74px}.brand{font-weight:760;font-size:21px;letter-spacing:-.75px;white-space:nowrap}
+.logo{width:37px;height:37px;background:var(--violet);border-radius:12px;display:grid;place-items:center}
+svg{width:19px;height:19px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.logo svg{width:27px;height:27px;stroke:white;stroke-width:2.4}
+.tools{font-size:14px;gap:16px}.chip{padding:7px 11px;border-radius:24px;color:#57586a;background:#f2f3f8;font-size:13px}.dot{width:8px;height:8px;background:#9395a9;border-radius:50%}.live .dot{background:#149967}.live{color:#1b7358;background:#e9f8f0}
+.plain{padding:2px;border:none;background:transparent;color:var(--violet);font-size:14px}
+.top{margin:36px 0 26px}.top p{margin-top:8px;color:var(--sub)}
+.balance{display:grid;grid-template-columns:auto auto;gap:2px 18px;align-items:center}.balance strong{font-size:23px;letter-spacing:-.7px}.balance a{grid-row:1/3;grid-column:2;padding:10px 14px;border:1px solid #d9d5ef;border-radius:10px;background:white;font-size:14px}.balance button{padding:0 0 0 3px;vertical-align:middle}.balance svg{width:15px}
+.grid{display:grid;grid-template-columns:1.22fr 1fr;gap:20px}
+.card,details,.status{background:white;border:1px solid var(--line);border-radius:20px;box-shadow:0 4px 14px #25235d05;min-width:0}
+.card{padding:24px;display:flex;flex-direction:column;gap:19px}
+.num{font-size:12px;color:var(--violet);background:var(--tint);width:27px;height:27px;display:inline-grid;place-items:center;border-radius:9px;vertical-align:2px;margin-right:10px;letter-spacing:0}
+#drop{flex:1;min-height:306px;position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;border-radius:15px;background:linear-gradient(165deg,#f8f8ff,#efeeff);border:1px dashed #beb8ec;overflow:hidden}
+#drop.drag{outline:3px solid #7964fd}#drop.loaded{border:none;background:#17172a}
+#art{width:100%;position:absolute;bottom:0;left:0;z-index:-1;height:44%;opacity:.65}
+#empty{display:grid;justify-items:center;gap:8px;padding:25px 10px}#empty strong{font-size:18px;letter-spacing:-.4px}
+.upload{margin-bottom:13px;display:grid;place-items:center;color:var(--violet);width:66px;height:66px;border-radius:20px;background:white;box-shadow:0 5px 16px #372e9820}
+.upload svg{width:33px;height:33px}
+#choose{font-size:14px;color:var(--violet);box-shadow:0 2px 8px #463da30c;margin-top:11px;border-color:#dbd7f9}
+#preview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#info{min-width:0}#filename{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.note{display:flex;align-items:flex-start;gap:8px;color:var(--sub);font-size:13px}.note svg{width:17px}
+label,.label{font-size:14px;font-weight:600}select,input{width:100%;min-height:46px}select{margin-top:7px}
+.modes{display:grid;gap:8px;margin-top:8px}
+.choice{padding:12px 13px;gap:11px;border-radius:12px;border:1px solid var(--line);cursor:pointer;font-weight:400}
+.choice:has(:checked){background:#f7f6ff;border-color:var(--violet);box-shadow:0 0 0 .4px var(--violet)}
+.choice input{accent-color:var(--violet);min-height:auto;flex-shrink:0;margin:0;width:16px;height:16px}
+.choice strong{display:block;font-size:15px}.choice small{display:block;margin-top:2px;font-size:12px}.choice b{margin-left:auto;font-size:13px;white-space:nowrap;font-weight:550;color:#4d4d67}
+.price{border-top:1px solid var(--line);padding-top:15px;margin-top:auto}.price strong{font-size:21px}
+.primary{border:none;background:var(--violet);color:white;justify-content:center;min-height:48px;gap:12px;width:100%;border-radius:12px}.primary:hover{background:#4227ce}
+.keybox{margin-top:18px;padding:20px 24px;display:grid;grid-template-columns:minmax(210px,.8fr) minmax(340px,1.2fr);align-items:center;gap:18px}.keybox h2{font-size:17px;margin-bottom:4px}
+#connect{color:var(--violet);background:var(--tint);border-color:#e3defc;min-height:46px}
+#notice,#keynote{font-size:14px;overflow-wrap:anywhere;color:#255459}
+#notice:empty,#keynote:empty{display:none}.bad{color:#b12b39!important}#keynote{grid-column:1/-1}
+details,.status{margin-top:16px;padding:14px 22px;font-size:14px;border-radius:15px}summary{font-weight:550;color:var(--sub)}details .inline{margin-top:14px}
+#job{overflow-wrap:anywhere;user-select:all}#result{display:inline-block;margin-top:10px}#pause{white-space:nowrap}
+footer{padding:23px 0 36px;color:var(--sub);font-size:13px}footer a{color:var(--sub);font-weight:450}
+dialog{padding:26px;width:min(440px,94%);border:none;border-radius:20px;color:var(--ink);box-shadow:0 15px 65px #1d18363b}
+dialog::backdrop{background:#17163663;backdrop-filter:blur(3px)}dialog p{margin:13px 0;overflow-wrap:anywhere;white-space:pre-line}dialog .inline{margin-top:22px}
+@media(max-width:840px){.wrap{width:min(610px,93%)}.grid,.keybox{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column;margin:24px 0 18px;gap:17px}.balance{width:100%;grid-template-columns:1fr auto}.card{padding:19px;gap:16px}#drop{min-height:275px}.grid{gap:15px}.keybox{padding:18px;gap:12px}.chip{font-size:12px}.tools{gap:8px}.tools>a{display:none}.keybox input,select,#jobId{font-size:16px}nav{min-height:63px}.brand{font-size:19px}.top p{font-size:14px}.choice small{font-size:12px}footer{flex-wrap:wrap}}
+@media(max-width:420px){.choice{padding:10px;gap:7px}.choice b{font-size:12px}.choice small{max-width:160px}#drop{min-height:244px}.inline button{padding-inline:10px}.card{padding:15px}footer{font-size:12px}.chip{padding:6px 9px}}
+</style></head>
+<body>
+<header><nav class="wrap"><div class="brand"><span class="logo"><svg viewBox="0 0 28 28"><path d="M3 12v4m5-9v14m6-18v22m6-17v12m5-9v6"/></svg></span>Dub Studio</div>
+<div class="tools"><a href="https://platform.heygen.com/api-keys" target="_blank" rel="noopener noreferrer">Получить ключ ↗</a><span id="chip" class="chip"><i class="dot"></i><span id="connection">HeyGen не подключён</span></span></div></nav></header>
+<main class="wrap">
+<section class="top"><div><h1>Перевод видео</h1><p>Дубляж голосом спикера с синхронизацией губ или без неё</p></div>
+<div class="balance"><small>Баланс API <button id="refresh" class="plain" aria-label="Обновить баланс" title="Обновить баланс"><svg viewBox="0 0 24 24"><path d="M20 10a8.5 8.5 0 1 0 0 5M20 4v6h-6"/></svg></button></small><strong id="balance">—</strong><a id="fund" href="https://platform.heygen.com/billing" target="_blank" rel="noopener noreferrer">Пополнить ↗</a></div></section>
+<div class="grid">
+<section class="card">
+<div class="row"><h2><span class="num">01</span>Исходное видео</h2><button class="plain" id="replace" hidden>Заменить</button></div>
+<input hidden type="file" id="file" accept="video/mp4,video/quicktime,video/webm,.mov,.mp4,.webm">
+<div id="drop">
+<svg id="art" viewBox="0 0 540 160" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div id="empty"><div class="upload"><svg viewBox="0 0 32 32"><path d="M16 21V4m-7 7 7-7 7 7M5 19v5q0 4 4 4h14q4 0 4-4v-5"/></svg></div>
+<strong>Перетащите видео сюда</strong><small>MP4, MOV или WebM до 200 МБ</small><button id="choose">Выбрать файл</button></div>
+<video hidden id="preview" controls playsinline preload="metadata"></video>
+</div>
+<div id="info" hidden><div id="filename"></div><small id="facts"></small></div>
+<div class="note"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg><span>Видео останется на устройстве до подтверждения отправки в HeyGen.</span></div>
+<div id="fileError" class="bad" role="alert" hidden></div>
+</section>
+<section class="card">
+<h2><span class="num">02</span>Настройки перевода</h2>
+<div><label for="lang">Язык озвучки</label><select id="lang"></select></div>
+<div><div class="label">Режим перевода</div><div class="modes">
+<label class="choice"><input type="radio" name="mode" value="speed" checked><span><strong>Speed</strong><small>С синхронизацией губ</small></span><b>$0,81 / мин</b></label>
+<label class="choice"><input type="radio" name="mode" value="precision"><span><strong>Precision</strong><small>Точнее на крупных планах</small></span><b>$1,50 / мин</b></label>
+<label class="choice"><input type="radio" name="mode" value="audio"><span><strong>Только озвучка</strong><small>Без синхронизации губ</small></span><b>$0,57 / мин</b></label></div></div>
+<div class="row price"><span id="priceLabel">Примерная стоимость</span><strong id="price">—</strong></div>
+<button class="primary" id="start">Перевести видео <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+<p id="notice" role="status"></p>
+</section></div>
+<section class="card keybox" id="auth"><div><h2><label for="key" style="font-size:inherit">Ключ API HeyGen</label></h2><small id="hint">Хранится только в памяти вкладки. <a href="https://platform.heygen.com/api-keys" target="_blank" rel="noopener noreferrer">Создать ↗</a></small></div>
+<div class="inline"><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Вставьте ключ HeyGen" autocapitalize="off" aria-describedby="hint"><button id="connect">Подключить</button></div><p id="keynote" role="status"></p></section>
+<section class="status" id="status" hidden aria-live="polite"><div class="row"><strong id="phase"></strong><button id="pause" class="plain">Остановить проверку</button></div><p id="job"></p><a id="result" hidden rel="noopener noreferrer" target="_blank" download="dub.mp4">Открыть и скачать MP4 ↗</a></section>
+<details id="resume"><summary>Получить перевод по номеру задания</summary><div class="inline"><input id="jobId" placeholder="Номер задания HeyGen" aria-label="Номер задания HeyGen" autocomplete="off"><button id="retrieve">Проверить</button></div><small>Нужен ключ того же аккаунта. Повторного перевода и списания не будет.</small></details>
+<footer class="row"><span>Dub Studio · HeyGen API</span><a href="https://help.heygen.com/en/articles/10060327-heygen-api-pricing-credits-explained" rel="noopener noreferrer" target="_blank">Тарифы HeyGen ↗</a></footer>
+</main>
+<dialog id="confirm"><h2>Подтвердите перевод</h2><p id="summary"></p><p class="hint">Видео загрузится в HeyGen. Файл будет доступен по прямой ссылке. Убедитесь, что у вас есть разрешение на передачу видео, имитацию голоса и изменение движений губ.</p><p class="hint">Стоимость рассчитана по длительности записи. После запуска HeyGen может списать средства, даже если закрыть вкладку.</p><div class="inline"><button id="cancel">Отмена</button><button id="send" class="primary">Отправить и перевести</button></div></dialog>
+<script>(()=>{
+'use strict';
+const $=id=>document.getElementById(id), text=(id,v)=>$(id).textContent=v;
+if(window.self!==window.top){document.body.replaceChildren();return}
+for(let i=0;i<24;i++){
+ const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+ p.setAttribute('d','M-30 '+(35+i*4)+' C135 '+(216-i*4)+' 238 '+(38+i*8)+' 375 '+(99+i*2)+' S511 '+(-30+i*6)+' 570 '+(35+i*6));
+ p.setAttribute('stroke',i<12?'#c8c0ff':'#babfff');p.setAttribute('stroke-width','0.95');$('art').append(p)
+}
+const names={Ukrainian:'Украинский',English:'Английский',Russian:'Русский',Polish:'Польский',German:'Немецкий',French:'Французский',Italian:'Итальянский',Spanish:'Испанский',Portuguese:'Португальский',Czech:'Чешский',Turkish:'Турецкий',Dutch:'Нидерландский',Japanese:'Японский',Hindi:'Хинди',Arabic:'Арабский',Chinese:'Китайский',Swedish:'Шведский',Slovak:'Словацкий',Romanian:'Румынский',Korean:'Корейский'};
+let key='',file=null,seconds=0,wallet=null,src='',timer,watch=0,busy=false,connected=false,quoted=null,activeId='',retry=null;
+const mode=()=>document.querySelector('input[name=mode]:checked').value;
+const lang=()=>$('lang').value;
+const money=n=>'$'+n.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:4});
+const rate=()=>({speed:0.81,precision:1.50,audio:0.57})[mode()];
+const duration=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function note(v,bad=false,id='notice'){text(id,v);$(id).classList.toggle('bad',bad)}
+function lock(b){busy=b;document.querySelectorAll('#key,#connect,#choose,#file,#replace,#lang,[name=mode],#start,#retrieve,#refresh,#jobId').forEach(el=>el.disabled=b)}
+function languages(list){
+ const prev=lang()||'Ukrainian',codes=[...new Set(list)].filter(x=>typeof x==='string'&&x.length);
+ if(!codes.length)throw Error('HeyGen не вернул список языков для этого аккаунта.');
+ const select=$('lang');select.replaceChildren();
+ for(const x of codes.sort((a,b)=>(names[a]||a).localeCompare(names[b]||b,'ru')))select.add(new Option(names[x]||x,x));
+ if(codes.includes(prev))select.value=prev;
+ else{select.add(new Option('Выберите доступный язык',''),0);select.value=''}
+}
+languages(Object.keys(names));
+function resetPrice(){
+ quoted=null;retry=null;note('');text('priceLabel','Примерная стоимость');
+ text('price',seconds?'≈ '+money(Math.round(seconds*rate()/60*100)/100):'—');
+}
+function choose(f){
+ if(!f||busy)return;
+ file=null;seconds=0;resetPrice();$('fileError').hidden=true;
+ const video=$('preview');video.pause();video.removeAttribute('src');video.load();
+ if(src)URL.revokeObjectURL(src);src='';
+ $('info').hidden=$('replace').hidden=video.hidden=true;$('empty').hidden=false;$('drop').classList.remove('loaded');
+ const fail=msg=>{text('fileError',msg);$('fileError').hidden=false};
+ if(!/\.(mp4|mov|webm)$/i.test(f.name)||!f.size)return fail('Нужен непустой файл MP4, MOV или WebM.');
+ if(f.size>200*1024*1024)return fail('Файл больше 200 МБ. Сожмите видео или разделите его на части.');
+ src=URL.createObjectURL(f);
+ video.onerror=()=>{if(!video.currentSrc||video.currentSrc===src)fail('Браузер не может открыть видео. Используйте MP4 с H.264 и AAC.')};
+ video.onloadedmetadata=()=>{
+  if(video.currentSrc!==src)return;
+  if(!isFinite(video.duration)||video.duration<2||!video.videoWidth)return fail('Нужно видео длительностью от двух секунд.');
+  file=f;seconds=video.duration;$('fileError').hidden=true;$('drop').classList.add('loaded');
+  $('empty').hidden=true;$('info').hidden=$('replace').hidden=video.hidden=false;
+  text('filename',f.name);text('facts',[duration(Math.round(seconds)),video.videoWidth+' × '+video.videoHeight,(f.size/1048576).toFixed(1)+' МБ'].join('   ·   '));resetPrice()
+ };
+ video.src=src;
+}
+$('choose').onclick=$('replace').onclick=()=>$('file').click();
+$('file').onchange=e=>{choose(e.target.files[0]);e.target.value=''};
+for(const event of ['dragover','dragleave','drop'])$('drop').addEventListener(event,e=>{e.preventDefault();$('drop').classList.toggle('drag',event==='dragover');if(event==='drop')choose(e.dataTransfer.files[0])});
+document.querySelectorAll('[name=mode],#lang').forEach(el=>el.onchange=resetPrice);
+async function api(path,body,idem,token=key){
+ if(!token)throw Error('Подключите ключ API HeyGen.');
+ const headers={'X-Api-Key':token,Accept:'application/json'};
+ if(idem)headers['Idempotency-Key']=idem;
+ const form=body instanceof FormData;
+ if(body&&!form)headers['Content-Type']='application/json';
+ const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),form?600000:60000);
+ try{
+  const res=await fetch('https://api.heygen.com/v3/'+path,{method:body?'POST':'GET',body:body?(form?body:JSON.stringify(body)):undefined,headers,cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:abort.signal});
+  const j=await res.json().catch(()=>({}));
+  if(!res.ok||j.error){
+    const errors={401:'Проверьте ключ API HeyGen.',402:'Недостаточно средств. Пополните баланс API HeyGen.',403:'Ключу не хватает прав для этой операции.',404:'Объект не найден в этом аккаунте.',413:'Превышен лимит размера файла.',429:'Лимит запросов. Повторите позже.'};
+    const msg=errors[res.status]||j.error?.message||j.message||'Проверьте параметры запроса.';
+    throw Error('HeyGen '+res.status+' · '+String(msg).replaceAll(token,'•••').slice(0,260))
+  }
+  if(!j.data)throw Error('HeyGen не вернул данные. Проверьте кабинет.');
+  return j.data
+ }catch(e){if(e instanceof TypeError||e.name==='AbortError')throw Error('Нет ответа от HeyGen. Проверьте соединение и доступность API.');throw e}finally{clearTimeout(timeout)}
+}
+function renderBalance(me){
+ const w=me.wallet,u=me.usage_based;
+ wallet=null;
+ if(Number.isFinite(w?.remaining_balance)){
+   const unit=String(w.currency||'usd').toUpperCase();
+   if(unit==='USD')wallet=w.remaining_balance;
+   text('balance',unit==='USD'?money(wallet):w.remaining_balance+' '+unit)
+ }else if(Number.isFinite(u?.remaining_credits))text('balance',u.remaining_credits+' кр.');
+ else text('balance','Нет данных')
+}
+function disconnect(){
+ key='';connected=false;wallet=null;stop();resetPrice();$('key').value='';$('key').disabled=false;$('key').readOnly=false;
+ $('chip').classList.remove('live');text('connection','HeyGen не подключён');text('connect','Подключить');text('balance','—');note('',false,'keynote');
+ $('key').placeholder='Вставьте ключ HeyGen';$('status').hidden=true;$('result').removeAttribute('href');$('jobId').value='';languages(Object.keys(names))
+}
+async function connect(){
+ if(busy)return;
+ if(connected){disconnect();return}
+ const token=$('key').value.trim();
+ if(!token||/\s/.test(token)){note('Вставьте ключ API из кабинета HeyGen.',true,'keynote');$('key').focus();return}
+ lock(true);note('Проверяю доступ…',false,'keynote');
+ try{
+  const me=await api('users/me',null,null,token);
+  const langs=await api('video-translations/languages',null,null,token);
+  languages(langs.available_on_current_plan?.length?langs.available_on_current_plan:langs.languages||[]);
+  key=token;connected=true;renderBalance(me);$('key').value='';$('key').readOnly=true;$('key').placeholder='Ключ подключён';
+  text('connect','Отключить');text('connection','HeyGen подключён');$('chip').classList.add('live');note('',false,'keynote');resetPrice()
+ }catch(e){note(e.message,true,'keynote')}finally{lock(false)}
+}
+$('connect').onclick=connect;$('key').onkeydown=e=>{if(e.key==='Enter'&&!connected)connect()};
+function needKey(){if(!connected){$('key').focus();note('Сначала подключите ключ API HeyGen.',true,'keynote');return true}return false}
+async function refresh(){
+ if(needKey())return;
+ const prev=key;
+ try{const me=await api('users/me');if(key===prev){renderBalance(me);note('Баланс обновлён.',false,'keynote')}}
+ catch(e){if(key===prev){wallet=null;text('balance','—');note(e.message,true,'keynote')}}
+}
+$('refresh').onclick=refresh;
+function uuid(){return crypto.randomUUID()}
+function request(video){return {video,mode:mode()==='audio'?'speed':mode(),translate_audio_only:mode()==='audio',output_languages:[lang()],title:'Dub Studio · '+lang()}}
+async function estimate(body){
+ const q=await api('pricing/estimate',{type:'POST /v3/video-translations',body,duration_seconds:seconds});
+ if(!Number.isFinite(q.estimated_cost)||q.estimated_cost<0||!['usd','api_credit','plan_credit'].includes(q.cost_unit))throw Error('Не удалось проверить стоимость. Перевод не запущен.');
+ return {cost:q.estimated_cost,unit:q.cost_unit,label:q.cost_unit==='plan_credit'?q.estimated_cost+' кр.':money(q.estimated_cost)}
+}
+function showQuote(q){
+ text('priceLabel','Оценка HeyGen');text('price',q.label);
+ if(q.unit==='api_credit'&&wallet!==null&&q.cost>wallet)throw Error('Не хватает '+money(q.cost-wallet)+'. Пополните баланс API и обновите его.');
+ quoted=q;
+ text('summary',file.name+' · '+duration(Math.round(seconds))+'\n'+$('lang').selectedOptions[0].text+' · '+({speed:'Speed',precision:'Precision',audio:'Только озвучка'})[mode()]+' · '+q.label);
+ $('confirm').showModal()
+}
+$('start').onclick=async()=>{
+ if(busy)return;
+ if(!file){$('file').click();return}
+ if(needKey())return;
+ if(!lang()){note('Выберите язык озвучки.',true);return}
+ if(activeId){note('Дождитесь результата или остановите проверку предыдущего задания.',true);return}
+ lock(true);note('Проверяю стоимость без загрузки видео…');
+ try{
+   const q=await estimate(retry?.body||request({type:'url',url:'https://example.com/source.mp4'}));
+   note('');showQuote(q)
+ }catch(e){note(e.message,true)}finally{lock(false)}
+};
+$('cancel').onclick=()=>$('confirm').close();
+async function upload(){
+ const ext=file.name.split('.').pop().toLowerCase(),filename='video.'+ext;
+ if(file.size<=50000000&&ext!=='mov'){
+  const f=new FormData();f.append('file',file,filename);
+  return (await api('assets',f)).asset_id
+ }
+ const slot=await api('assets/direct-uploads',{filename,content_type:{mp4:'video/mp4',mov:'video/quicktime',webm:'video/webm'}[ext],size_bytes:file.size},uuid());
+ const dest=new URL(slot.upload_url);
+ if(dest.protocol!=='https:'||!dest.hostname.endsWith('.amazonaws.com'))throw Error('Неизвестный адрес загрузки HeyGen.');
+ const res=await fetch(dest,{method:'PUT',headers:slot.upload_headers,body:file,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'}).catch(()=>null);
+ if(!res?.ok)throw Error('Хранилище HeyGen не приняло загрузку из браузера. Попробуйте MP4 до 50 МБ. Перевод не запущен.');
+ await api('assets/'+encodeURIComponent(slot.asset_id)+'/complete',{});return slot.asset_id
+}
+$('send').onclick=async()=>{
+ if(busy||!quoted||!file||!connected)return;
+ $('confirm').close();lock(true);$('preview').pause();
+ let submitted=false;
+ try{
+  if(!retry){
+   note('Загружаю видео в HeyGen. Не закрывайте вкладку.');
+   const id=await upload();
+   if(!id)throw Error('Не получен идентификатор видео.');
+   retry={body:request({type:'asset_id',asset_id:id}),id:uuid()}
+  }
+  note('Сверяю цену перед запуском…');
+  const next=await estimate(retry.body);
+  if(next.unit!==quoted.unit||next.cost!==quoted.cost){note('Цена изменилась. Подтвердите обновлённую сумму.');showQuote(next);return}
+  submitted=true;note('Запускаю перевод…');
+  const data=await api('video-translations',retry.body,retry.id);
+  const jobId=data.video_translation_ids?.[0];
+  if(!jobId)throw Error('Не получен номер задания.');
+  retry=null;note('');$('jobId').value=jobId;monitor(jobId);refresh()
+ }catch(e){note(e.message+(submitted?' Перед повтором проверьте задание в HeyGen. Не меняйте настройки и не обновляйте страницу, чтобы сохранить защиту от повторного списания.':''),true)}
+ finally{lock(false)}
+};
+function stop(){
+ clearTimeout(timer);watch++;activeId='';$('pause').hidden=true
+}
+function monitor(id){
+ stop();activeId=id;
+ const ticket=watch;let misses=0;
+ $('status').hidden=false;$('pause').hidden=false;$('result').hidden=true;$('result').removeAttribute('href');
+ text('job','Номер задания · '+id);text('phase','Проверяю статус…');$('status').scrollIntoView({block:'nearest'});
+ async function poll(){
+  try{
+   const data=await api('video-translations/'+encodeURIComponent(id));
+   if(ticket!==watch)return;
+   if(data.status==='completed'&&(data.video_url||data.audio_url)){
+     const url=new URL(data.video_url||data.audio_url);
+     text('result',data.video_url?'Открыть и скачать MP4 ↗':'Открыть и скачать аудио ↗');$('result').download=data.video_url?'dub.mp4':'';
+     if(url.protocol!=='https:')throw Error('Не получен безопасный адрес видео.');
+     $('result').href=url.href;$('result').hidden=false;text('phase','Перевод готов');stop();refresh();return
+   }
+   if(['failed','cancelled','canceled','rejected'].includes(data.status)){text('phase',data.failure_message||'Задание не выполнено. Проверьте HeyGen.');stop();refresh();return}
+   text('phase',data.status==='pending'?'В очереди HeyGen':'Идёт перевод. Сохраните номер задания.');misses=0
+  }catch(e){
+    if(ticket!==watch)return;
+    text('phase',e.message);
+    if(++misses>=3){stop();return}
+  }
+  timer=setTimeout(poll,10000)
+ }
+ poll()
+}
+$('pause').onclick=()=>{stop();text('phase','Проверка остановлена. Задание в HeyGen не отменено.')};
+$('retrieve').onclick=()=>{
+ if(needKey())return;
+ const id=$('jobId').value.trim();
+ if(!/^[a-zA-Z0-9_-]{3,160}$/.test(id)){note('Проверьте номер задания.',true);return}
+ if(activeId&&activeId!==id){note('Сначала остановите проверку текущего задания.',true);return}
+ note('');monitor(id)
+};
+window.addEventListener('pagehide',()=>{disconnect();if(src)URL.revokeObjectURL(src)});
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+})();
+</script>
+</body></html>
