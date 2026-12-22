@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-S46SlUAkFhv8+7DT5pOSvxEuP7JvmL9+q79j/+AIUUo='; style-src 'unsafe-inline'; img-src data:; media-src blob:; connect-src https://api.heygen.com https://*.amazonaws.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-z9AgE1jpHYvgbWQshLvBW0m4TM6uQwgSvuntPSAMeEU='; style-src 'unsafe-inline'; img-src data:; media-src blob:; connect-src https://gusxngergjdibzywcfrx.supabase.co https://api.heygen.com https://*.amazonaws.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Dub Studio · Перевод видео</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%235339eb' rx='9'/%3E%3Cpath d='M7 14v4m6-11v18m6-14v10m6-7v4' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -60,10 +60,35 @@ dialog{padding:26px;width:min(440px,94%);border:none;border-radius:20px;color:va
 dialog::backdrop{background:#17163663;backdrop-filter:blur(3px)}dialog p{margin:13px 0;overflow-wrap:anywhere;white-space:pre-line}dialog .inline{margin-top:22px}
 @media(max-width:840px){.wrap{width:min(610px,93%)}.grid,.keybox{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column;margin:24px 0 18px;gap:17px}.balance{width:100%;grid-template-columns:1fr auto}.card{padding:19px;gap:16px}#drop{min-height:275px}.grid{gap:15px}.keybox{padding:18px;gap:12px}.chip{font-size:12px}.tools{gap:8px}.tools>a{display:none}.keybox input,select,#jobId{font-size:16px}nav{min-height:63px}.brand{font-size:19px}.top p{font-size:14px}.choice small{font-size:12px}footer{flex-wrap:wrap}}
 @media(max-width:420px){.choice{padding:10px;gap:7px}.choice b{font-size:12px}.choice small{max-width:160px}#drop{min-height:244px}.inline button{padding-inline:10px}.card{padding:15px}footer{font-size:12px}.chip{padding:6px 9px}}
+
+#gate{display:grid;place-items:center;min-height:100vh;min-height:100svh;padding:32px 16px;background:radial-gradient(ellipse at 50% 24%,#eceaff,transparent 70%),#f7f8fc}
+#login{width:min(426px,100%);padding:clamp(22px,6vw,36px);box-shadow:0 18px 66px #2924560c;gap:20px}
+#login h1{font-size:29px;letter-spacing:-1px;margin:8px 0}
+#login p{color:var(--sub);font-size:14px}
+#login input{display:block;margin-top:6px;font-size:16px;font-weight:400}
+#login .note{border-top:1px solid var(--line);padding-top:18px}
+#loginError:empty{display:none}
+#accountBar{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;font-size:14px;padding:15px 0;color:var(--sub)}
+#accountBar span{overflow-wrap:anywhere}
+#signout{padding:8px 13px}
+#forget{font-size:13px;color:#a42b44;justify-self:start}
+#keyActions{display:flex;gap:16px;align-items:center}
+@media(max-width:620px){.tools .chip{display:none}.keybox .inline{flex-direction:column;align-items:stretch}.keybox .inline button{min-width:100%}#keyActions{flex-wrap:wrap}}
 </style></head>
 <body>
+<section id="gate"><form class="card" id="login" method="post">
+<div class="brand"><span class="logo"><svg viewBox="0 0 28 28"><path d="M3 12v4m5-9v14m6-18v22m6-17v12m5-9v6"/></svg></span>Dub Studio</div>
+<div><h1>Вход в студию</h1><p>Войдите, чтобы переводить видео с любого устройства.</p></div>
+<label>Электронная почта<input id="email" name="email" autocomplete="username" type="email" required placeholder="name@example.com" autocapitalize="off" spellcheck="false"></label>
+<label>Пароль<input id="password" name="password" autocomplete="current-password" type="password" required placeholder="Введите пароль"></label>
+<p id="loginError" role="alert" class="bad"></p>
+<button id="signin" type="submit" class="primary">Войти</button>
+<div class="note"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg><span>Ключ HeyGen хранится в зашифрованном виде и подключается после входа.</span></div>
+<noscript>Для входа включите JavaScript.</noscript>
+</form></section>
+<div id="studio" hidden>
 <header><nav class="wrap"><div class="brand"><span class="logo"><svg viewBox="0 0 28 28"><path d="M3 12v4m5-9v14m6-18v22m6-17v12m5-9v6"/></svg></span>Dub Studio</div>
-<div class="tools"><a href="https://platform.heygen.com/api-keys" target="_blank" rel="noopener noreferrer">Получить ключ ↗</a><span id="chip" class="chip"><i class="dot"></i><span id="connection">HeyGen не подключён</span></span></div></nav></header>
+<div class="tools"><a href="https://platform.heygen.com/api-keys" target="_blank" rel="noopener noreferrer">Получить ключ ↗</a><span id="chip" class="chip"><i class="dot"></i><span id="connection">HeyGen не подключён</span></span><button id="signout">Выйти</button></div></nav></header>
 <main class="wrap">
 <section class="top"><div><h1>Перевод видео</h1><p>Дубляж голосом спикера с синхронизацией губ или без неё</p></div>
 <div class="balance"><small>Баланс API <button id="refresh" class="plain" aria-label="Обновить баланс" title="Обновить баланс"><svg viewBox="0 0 24 24"><path d="M20 10a8.5 8.5 0 1 0 0 5M20 4v6h-6"/></svg></button></small><strong id="balance">—</strong><a id="fund" href="https://platform.heygen.com/billing" target="_blank" rel="noopener noreferrer">Пополнить ↗</a></div></section>
@@ -92,13 +117,14 @@ dialog::backdrop{background:#17163663;backdrop-filter:blur(3px)}dialog p{margin:
 <button class="primary" id="start">Перевести видео <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
 <p id="notice" role="status"></p>
 </section></div>
-<section class="card keybox" id="auth"><div><h2><label for="key" style="font-size:inherit">Ключ API HeyGen</label></h2><small id="hint">Хранится только в памяти вкладки. <a href="https://platform.heygen.com/api-keys" target="_blank" rel="noopener noreferrer">Создать ↗</a></small></div>
-<div class="inline"><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Вставьте ключ HeyGen" autocapitalize="off" aria-describedby="hint"><button id="connect">Подключить</button></div><p id="keynote" role="status"></p></section>
+<section class="card keybox" id="auth"><div><h2><label for="key" style="font-size:inherit">Ключ API HeyGen</label></h2><small id="hint"><span id="savedInfo">Сохранится в вашем аккаунте после проверки.</span> <a href="https://platform.heygen.com/api-keys" target="_blank" rel="noopener noreferrer">Создать ↗</a></small></div>
+<div class="inline"><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Вставьте ключ HeyGen" autocapitalize="off" aria-describedby="hint"><button id="connect">Сохранить</button></div><div id="keyActions" hidden><button class="plain" id="forget">Удалить сохранённый ключ</button><button class="plain" id="again">Повторить подключение</button></div><p id="keynote" role="status"></p></section>
 <section class="status" id="status" hidden aria-live="polite"><div class="row"><strong id="phase"></strong><button id="pause" class="plain">Остановить проверку</button></div><p id="job"></p><a id="result" hidden rel="noopener noreferrer" target="_blank" download="dub.mp4">Открыть и скачать MP4 ↗</a></section>
 <details id="resume"><summary>Получить перевод по номеру задания</summary><div class="inline"><input id="jobId" placeholder="Номер задания HeyGen" aria-label="Номер задания HeyGen" autocomplete="off"><button id="retrieve">Проверить</button></div><small>Нужен ключ того же аккаунта. Повторного перевода и списания не будет.</small></details>
-<footer class="row"><span>Dub Studio · HeyGen API</span><a href="https://help.heygen.com/en/articles/10060327-heygen-api-pricing-credits-explained" rel="noopener noreferrer" target="_blank">Тарифы HeyGen ↗</a></footer>
+<footer id="accountBar"><span id="identity"></span><a href="https://help.heygen.com/en/articles/10060327-heygen-api-pricing-credits-explained" rel="noopener noreferrer" target="_blank">Тарифы HeyGen ↗</a></footer>
 </main>
 <dialog id="confirm"><h2>Подтвердите перевод</h2><p id="summary"></p><p class="hint">Видео загрузится в HeyGen. Файл будет доступен по прямой ссылке. Убедитесь, что у вас есть разрешение на передачу видео, имитацию голоса и изменение движений губ.</p><p class="hint">Стоимость рассчитана по длительности записи. После запуска HeyGen может списать средства, даже если закрыть вкладку.</p><div class="inline"><button id="cancel">Отмена</button><button id="send" class="primary">Отправить и перевести</button></div></dialog>
+</div>
 <script>(()=>{
 'use strict';
 const $=id=>document.getElementById(id), text=(id,v)=>$(id).textContent=v;
@@ -116,7 +142,7 @@ const money=n=>'$'+n.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFrac
 const rate=()=>({speed:0.81,precision:1.50,audio:0.57})[mode()];
 const duration=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function note(v,bad=false,id='notice'){text(id,v);$(id).classList.toggle('bad',bad)}
-function lock(b){busy=b;document.querySelectorAll('#key,#connect,#choose,#file,#replace,#lang,[name=mode],#start,#retrieve,#refresh,#jobId').forEach(el=>el.disabled=b)}
+function lock(b){busy=b;document.querySelectorAll('#key,#connect,#again,#forget,#choose,#file,#replace,#lang,[name=mode],#start,#retrieve,#refresh,#jobId').forEach(el=>el.disabled=b)}
 function languages(list){
  const prev=lang()||'Ukrainian',codes=[...new Set(list)].filter(x=>typeof x==='string'&&x.length);
  if(!codes.length)throw Error('HeyGen не вернул список языков для этого аккаунта.');
@@ -128,7 +154,7 @@ function languages(list){
 languages(Object.keys(names));
 function resetPrice(){
  quoted=null;retry=null;note('');text('priceLabel','Примерная стоимость');
- text('price',seconds?'≈ '+money(Math.round(seconds*rate()/60*100)/100):'—');
+ text('price',seconds?'≈ '+money(Math.round((seconds*rate()/60+Number.EPSILON)*100)/100):'—');
 }
 function choose(f){
  if(!f||busy)return;
@@ -155,7 +181,7 @@ $('file').onchange=e=>{choose(e.target.files[0]);e.target.value=''};
 for(const event of ['dragover','dragleave','drop'])$('drop').addEventListener(event,e=>{e.preventDefault();$('drop').classList.toggle('drag',event==='dragover');if(event==='drop')choose(e.dataTransfer.files[0])});
 document.querySelectorAll('[name=mode],#lang').forEach(el=>el.onchange=resetPrice);
 async function api(path,body,idem,token=key){
- if(!token)throw Error('Подключите ключ API HeyGen.');
+ if(!account||leaving||!token)throw Error('Подключите ключ API HeyGen.');
  const headers={'X-Api-Key':token,Accept:'application/json'};
  if(idem)headers['Idempotency-Key']=idem;
  const form=body instanceof FormData;
@@ -183,24 +209,146 @@ function renderBalance(me){
  }else if(Number.isFinite(u?.remaining_credits))text('balance',u.remaining_credits+' кр.');
  else text('balance','Нет данных')
 }
+const endpoint='https://gusxngergjdibzywcfrx.supabase.co',publicKey='sb_publishable_CN6memB6PzZXDKtVovBRWg_2M2PC5wv';
+let account=null,signing=false,leaving=false,expiryTimer;
+const enc=new TextEncoder(),to64=a=>btoa(String.fromCharCode(...a)),from64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function cloud(path,session,body,method=body?'POST':'GET'){
+ const headers={apikey:publicKey,Accept:'application/json'};
+ if(session)headers.Authorization='Bearer '+session.access;
+ if(method==='PATCH')headers.Prefer='return=representation';
+ if(body)headers['Content-Type']='application/json';
+ let res;
+ try{res=await fetch(endpoint+path,{method,headers,body:body?JSON.stringify(body):undefined,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(30000)})}
+ catch{throw Error('Нет связи с Supabase. Проверьте подключение и повторите попытку.')}
+ if(!res.ok){
+   if(res.status===429)throw Error('Слишком много попыток. Повторите через несколько минут.');
+   if(path.startsWith('/auth/v1/token')&&[400,401,403,422].includes(res.status))throw Error('Проверьте почту и пароль Dub Studio.');
+   if(res.status===401)throw Error('Срок входа истёк. Выйдите и войдите снова.');
+   throw Error('Supabase не выполнил запрос ('+res.status+'). Повторите позже.')
+ }
+ return res.status===204?null:res.json()
+}
+function vaultPath(user){return '/rest/v1/dub_vault?user_id=eq.'+encodeURIComponent(user.uid)+'&select=user_id,encrypted_key,revision'}
+async function cryptKey(user,salt){
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},user.base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+}
+function cipher(user,iv){return {name:'AES-GCM',iv,additionalData:enc.encode('dub-studio:v1:'+user.uid)}}
+async function seal(user,value){
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const encrypted=await crypto.subtle.encrypt(cipher(user,iv),await cryptKey(user,salt),enc.encode(value));
+ return ['v1',to64(salt),to64(iv),to64(new Uint8Array(encrypted))].join('.')
+}
+async function openVault(user){
+ const [version,salt,iv,data]=user.box.split('.');
+ if(version!=='v1')throw Error();
+ const value=await crypto.subtle.decrypt(cipher(user,from64(iv)),await cryptKey(user,from64(salt)),from64(data));
+ return new TextDecoder().decode(value)
+}
+function savedControls(){
+ const saved=Boolean(account?.box);
+ $('keyActions').hidden=!saved;$('again').hidden=connected||!saved||account?.unreadable;
+ text('savedInfo',saved?'Ключ зашифрован и сохранён в аккаунте.':'Сохранится в вашем аккаунте после проверки.');
+ text('connect',connected?'Заменить':'Сохранить')
+}
+async function saveBox(user,box){
+ if(!user||account!==user)throw Error('Войдите снова.');
+ const match='eq.'+encodeURIComponent(user.revision);
+ const rows=await cloud(vaultPath(user)+'&revision='+match,user,{encrypted_key:box},'PATCH');
+ if(rows?.length!==1||rows[0].encrypted_key!==box)throw Error('Ключ изменён на другом устройстве. Войдите заново.');
+ user.revision=rows[0].revision;user.box=box;user.unreadable=false;savedControls()
+}
+async function autoConnect(){
+ const user=account;
+ if(!user?.box||busy)return;
+ lock(true);note('Подключаю сохранённый ключ…',false,'keynote');
+ try{
+   let token;
+   try{token=await openVault(user)}catch{user.unreadable=true;throw Error('Не удалось расшифровать ключ. Если пароль изменился, сохраните ключ HeyGen заново.')}
+   if(account===user)await attach(token,false)
+ }catch(e){note(e.message,true,'keynote')}
+ finally{lock(false);savedControls()}
+}
+$('login').onsubmit=async e=>{
+ e.preventDefault();
+ if(signing||account||leaving)return;
+ signing=true;$('signin').disabled=true;text('signin','Входим…');text('loginError','');
+ let pass=$('password').value;
+ try{
+  if(!crypto.subtle)throw Error('Откройте страницу по HTTPS в современном браузере.');
+  const auth=await cloud('/auth/v1/token?grant_type=password',null,{email:$('email').value.trim().toLowerCase(),password:pass});
+  const user={access:auth.access_token,uid:auth.user.id};
+  if(!user.access||!user.uid)throw Error('Не удалось открыть сеанс.');
+  const rows=await cloud(vaultPath(user),user);
+  if(rows?.length!==1||rows[0].user_id!==user.uid)throw Error('Доступ к студии закрыт для этой учётной записи.');
+  user.revision=rows[0].revision;user.box=rows[0].encrypted_key;
+  user.base=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
+  pass='';$('password').value='';
+  if(leaving)return;
+  account=user;text('identity',auth.user.email);$('gate').hidden=true;$('studio').hidden=false;
+  savedControls();
+  expiryTimer=setTimeout(()=>{expireAfterJob()},Math.max(1,(auth.expires_in||3600)-15)*1000);
+  if(user.box)await autoConnect();else $('key').focus()
+ }catch(err){text('loginError',err.message)}
+ finally{pass='';$('password').value='';signing=false;$('signin').disabled=false;text('signin','Войти')}
+};
+function expireAfterJob(){
+ if(!busy&&!activeId)leave();
+ else expiryTimer=setTimeout(expireAfterJob,15000)
+}
+function clearPage(){
+ clearTimeout(expiryTimer);account=null;leaving=true;
+ $('studio').hidden=true;$('gate').hidden=false;$('password').value='';$('email').value='';$('key').value='';
+ if($('confirm').open)$('confirm').close();
+ disconnect();file=null;$('preview').pause();$('preview').removeAttribute('src');
+ if(src)URL.revokeObjectURL(src);src='';
+}
+function leave(){
+ if(leaving)return;
+ const prior=account;
+ clearPage();
+ if(prior)fetch(endpoint+'/auth/v1/logout?scope=local',{method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',keepalive:true,headers:{apikey:publicKey,Authorization:'Bearer '+prior.access}}).catch(()=>{});
+ location.reload()
+}
+$('signout').onclick=()=>{
+ if((activeId||busy)&&!window.confirm('Выйти из студии? Сохраните номер задания. Уже запущенный перевод продолжится в HeyGen.'))return;
+ leave()
+};
+$('again').onclick=autoConnect;
+$('forget').onclick=async()=>{
+ if(!account||busy||activeId||!window.confirm('Удалить ключ из аккаунта Dub Studio? Для следующего подключения придётся ввести его заново. Сам ключ в HeyGen останется действительным.'))return;
+ lock(true);
+ try{await saveBox(account,null);disconnect();savedControls();note('Сохранённый ключ удалён.',false,'keynote')}
+ catch(e){note(e.message,true,'keynote')}finally{lock(false)}
+};
+
 function disconnect(){
  key='';connected=false;wallet=null;stop();resetPrice();$('key').value='';$('key').disabled=false;$('key').readOnly=false;
  $('chip').classList.remove('live');text('connection','HeyGen не подключён');text('connect','Подключить');text('balance','—');note('',false,'keynote');
  $('key').placeholder='Вставьте ключ HeyGen';$('status').hidden=true;$('result').removeAttribute('href');$('jobId').value='';languages(Object.keys(names))
 }
+async function attach(token,save){
+ const user=account;
+ const me=await api('users/me',null,null,token);
+ const langs=await api('video-translations/languages',null,null,token);
+ if(!user||account!==user)return;
+ languages(langs.available_on_current_plan?.length?langs.available_on_current_plan:langs.languages||[]);
+ if(save){
+  note('Сохраняю зашифрованный ключ…',false,'keynote');
+  await saveBox(user,await seal(user,token))
+ }
+ if(account!==user)return;
+ key=token;connected=true;renderBalance(me);$('key').value='';$('key').readOnly=true;$('key').placeholder='Ключ подключён';
+ text('connection','HeyGen подключён');$('chip').classList.add('live');note(save?'Ключ сохранён.':'',false,'keynote');resetPrice();savedControls()
+}
 async function connect(){
- if(busy)return;
- if(connected){disconnect();return}
+ if(busy||!account)return;
+ if(activeId){note('Дождитесь результата или остановите проверку задания.',true,'keynote');return}
+ if(connected){disconnect();savedControls();$('key').focus();return}
  const token=$('key').value.trim();
- if(!token||/\s/.test(token)){note('Вставьте ключ API из кабинета HeyGen.',true,'keynote');$('key').focus();return}
+ if(!token||token.length>2048||/\s/.test(token)){note('Вставьте ключ API из кабинета HeyGen.',true,'keynote');$('key').focus();return}
+ if(account.box&&!window.confirm('Заменить сохранённый ключ на всех устройствах при следующем входе?'))return;
  lock(true);note('Проверяю доступ…',false,'keynote');
- try{
-  const me=await api('users/me',null,null,token);
-  const langs=await api('video-translations/languages',null,null,token);
-  languages(langs.available_on_current_plan?.length?langs.available_on_current_plan:langs.languages||[]);
-  key=token;connected=true;renderBalance(me);$('key').value='';$('key').readOnly=true;$('key').placeholder='Ключ подключён';
-  text('connect','Отключить');text('connection','HeyGen подключён');$('chip').classList.add('live');note('',false,'keynote');resetPrice()
- }catch(e){note(e.message,true,'keynote')}finally{lock(false)}
+ try{await attach(token,true)}catch(e){note(e.message,true,'keynote')}finally{lock(false)}
 }
 $('connect').onclick=connect;$('key').onkeydown=e=>{if(e.key==='Enter'&&!connected)connect()};
 function needKey(){if(!connected){$('key').focus();note('Сначала подключите ключ API HeyGen.',true,'keynote');return true}return false}
@@ -310,7 +458,7 @@ $('retrieve').onclick=()=>{
  if(activeId&&activeId!==id){note('Сначала остановите проверку текущего задания.',true);return}
  note('');monitor(id)
 };
-window.addEventListener('pagehide',()=>{disconnect();if(src)URL.revokeObjectURL(src)});
+window.addEventListener('pagehide',clearPage);
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 })();
 </script>
